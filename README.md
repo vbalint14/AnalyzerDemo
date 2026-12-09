@@ -12,7 +12,7 @@ A Python csomag a C# JSON-exportjából pénzügyi, termék- és készletriporto
 - data/example-orders.json: önállóan is használható bemeneti példa.
 - .github/workflows: push, PR és branch-létrehozás/törlés továbbítása az Analyzernek.
 
-A C# és Python források összesen 1215 fizikai sort tartalmaznak a tesztekkel,
+A C# és Python források összesen 1195 fizikai sort tartalmaznak a tesztekkel,
 megjegyzésekkel és üres sorokkal együtt. A generált fájlok ebbe nem számítanak.
 
 ## Helyi futtatás PowerShellből
