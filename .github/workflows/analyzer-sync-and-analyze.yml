@@ -1,0 +1,32 @@
+name: Analyzer Sync And Analyze
+
+on:
+  push:
+    branches:
+      - "**"
+
+jobs:
+  trigger-local-analyzer:
+    runs-on: self-hosted
+    env:
+      ANALYZER_AUTOMATION_URL: http://localhost:5182/api/automation/github/push
+
+    steps:
+      - name: Trigger local analyzer backend
+        shell: cmd
+        run: |
+          (
+            echo {
+            echo   "repositoryId": ${{ github.event.repository.id }},
+            echo   "repositoryFullName": "${{ github.repository }}",
+            echo   "branchName": "${{ github.ref_name }}",
+            echo   "commitSha": "${{ github.sha }}"
+            echo }
+          ) > analyzer-automation-request.json
+
+          curl.exe --fail-with-body --show-error ^
+            -X POST ^
+            -H "Content-Type: application/json" ^
+            -H "X-Automation-Token: ${{ secrets.ANALYZER_AUTOMATION_TOKEN }}" ^
+            --data-binary "@analyzer-automation-request.json" ^
+            "%ANALYZER_AUTOMATION_URL%"

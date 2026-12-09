@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-01T12:00:00+00:00",
+  "orders": [
+    {
+      "id": "ORD-SAMPLE-1",
+      "customer": {
+        "name": "Example customer",
+        "region": "central",
+        "isMember": false
+      },
+      "lines": [
+        {
+          "sku": "NOTE",
+          "name": "Notebook",
+          "quantity": 2,
+          "unitPrice": 6,
+          "taxRate": 0.20
+        }
+      ],
+      "status": "paid",
+      "createdAt": "2026-12-01T10:00:00+00:00",
+      "paidAt": "2026-12-01T10:05:00+00:00",
+      "price": {
+        "subtotal": 12,
+        "discount": 0,
+        "shipping": 5.50,
+        "tax": 2.40,
+        "total": 19.90
+      },
+      "events": ["Example order"]
+    }
+  ],
+  "stock": [
+    {
+      "sku": "NOTE",
+      "name": "Notebook",
+      "onHand": 50,
+      "reserved": 2,
+      "available": 48,
+      "reorderPoint": 10
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+name: Analyzer Branch Lifecycle Sync
+
+on:
+  create:
+  delete:
+
+jobs:
+  trigger-local-branch-lifecycle:
+    if: github.event.ref_type == 'branch'
+    runs-on: self-hosted
+    env:
+      ANALYZER_AUTOMATION_URL: http://localhost:5182/api/automation/github/push
+
+    steps:
+      - name: Trigger local branch lifecycle sync
+        shell: cmd
+        run: |
+          (
+            echo {
+            echo   "repositoryId": ${{ github.event.repository.id }},
+            echo   "repositoryFullName": "${{ github.repository }}",
+            echo   "branchName": "${{ github.event.ref }}",
+            echo   "commitSha": "",
+            echo   "eventType": "${{ github.event_name }}"
+            echo }
+          ) > analyzer-branch-lifecycle-request.json
+
+          curl.exe --fail-with-body --show-error ^
+            -X POST ^
+            -H "Content-Type: application/json" ^
+            -H "X-Automation-Token: ${{ secrets.ANALYZER_AUTOMATION_TOKEN }}" ^
+            --data-binary "@analyzer-branch-lifecycle-request.json" ^
+            "%ANALYZER_AUTOMATION_URL%"

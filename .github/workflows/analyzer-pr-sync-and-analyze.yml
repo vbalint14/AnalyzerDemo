@@ -1,0 +1,43 @@
+name: Analyzer Pull Request Sync And Analyze
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - closed
+      - synchronize
+      - review_requested
+      - review_request_removed
+      - assigned
+      - unassigned
+
+jobs:
+  trigger-local-pr-analyzer:
+    runs-on: self-hosted
+    env:
+      ANALYZER_AUTOMATION_URL: http://localhost:5182/api/automation/github/pull-request
+
+    steps:
+      - name: Trigger local pull request analyzer backend
+        shell: cmd
+        run: |
+          (
+            echo {
+            echo   "repositoryId": ${{ github.event.repository.id }},
+            echo   "repositoryFullName": "${{ github.repository }}",
+            echo   "pullRequestId": ${{ github.event.pull_request.id }},
+            echo   "pullRequestNumber": ${{ github.event.pull_request.number }},
+            echo   "action": "${{ github.event.action }}",
+            echo   "sourceBranchName": "${{ github.event.pull_request.head.ref }}",
+            echo   "targetBranchName": "${{ github.event.pull_request.base.ref }}",
+            echo   "commitSha": "${{ github.event.pull_request.head.sha }}"
+            echo }
+          ) > analyzer-pr-automation-request.json
+
+          curl.exe --fail-with-body --show-error ^
+            -X POST ^
+            -H "Content-Type: application/json" ^
+            -H "X-Automation-Token: ${{ secrets.ANALYZER_AUTOMATION_TOKEN }}" ^
+            --data-binary "@analyzer-pr-automation-request.json" ^
+            "%ANALYZER_AUTOMATION_URL%"
