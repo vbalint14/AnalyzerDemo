@@ -1,4 +1,5 @@
 """Tests for validation, accounting boundaries and the public CLI."""
+# Push test before Demo
 
 from contextlib import redirect_stderr, redirect_stdout
 from decimal import Decimal
