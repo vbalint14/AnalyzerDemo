@@ -57,51 +57,30 @@ public sealed class Pricing
 
     private static decimal Shipping(string region, decimal subtotal, bool express)
     {
-        decimal amount;
-        if (region.Equals("central", StringComparison.OrdinalIgnoreCase))
-        {
-            if (subtotal >= 80)
-                amount = 0;
-            else if (subtotal >= 30)
-                amount = 3.50m;
-            else
-                amount = 5.50m;
-        }
-        else if (region.Equals("north", StringComparison.OrdinalIgnoreCase))
-        {
-            if (subtotal >= 120)
-                amount = 2;
-            else if (subtotal >= 50)
-                amount = 5;
-            else
-                amount = 8;
-        }
-        else if (region.Equals("south", StringComparison.OrdinalIgnoreCase))
-        {
-            if (subtotal >= 100)
-                amount = 1;
-            else if (subtotal >= 40)
-                amount = 4;
-            else
-                amount = 7;
-        }
-        else
-        {
-            if (subtotal >= 200)
-                amount = 6;
-            else if (subtotal >= 100)
-                amount = 10;
-            else
-                amount = 15;
-        }
-        if (express)
-        {
-            if (region.Equals("central", StringComparison.OrdinalIgnoreCase))
-                amount += 4;
-            else
-                amount += 9;
-        }
+        var normalizedRegion = region.ToLowerInvariant();
         // TODO: move regional shipping bands into configuration.
+        var amount = normalizedRegion switch
+        {
+            "central" => ShippingTier(subtotal, (80m, 0m), (30m, 3.50m), 5.50m),
+            "north" => ShippingTier(subtotal, (120m, 2m), (50m, 5m), 8m),
+            "south" => ShippingTier(subtotal, (100m, 1m), (40m, 4m), 7m),
+            _ => ShippingTier(subtotal, (200m, 6m), (100m, 10m), 15m)
+        };
+        if (express)
+            amount += normalizedRegion == "central" ? 4m : 9m;
         return Money.Round(amount);
+    }
+
+    private static decimal ShippingTier(
+        decimal subtotal,
+        (decimal Threshold, decimal Charge) high,
+        (decimal Threshold, decimal Charge) middle,
+        decimal standard)
+    {
+        if (subtotal >= high.Threshold)
+            return high.Charge;
+        if (subtotal >= middle.Threshold)
+            return middle.Charge;
+        return standard;
     }
 }
